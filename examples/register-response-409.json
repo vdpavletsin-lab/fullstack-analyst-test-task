@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-08-03T18:30:00Z",
+  "traceId": "2be09f7092c44a73b8e6bf92f9a8b9d3",
+  "code": "USERNAME_ALREADY_EXISTS",
+  "message": "A user with this username already exists",
+  "fieldErrors": [
+    {
+      "field": "username",
+      "code": "NOT_UNIQUE",
+      "message": "Username is already taken"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-08-03T18:30:00Z",
+  "traceId": "2be09f7092c44a73b8e6bf92f9a8b9d3",
+  "code": "VALIDATION_ERROR",
+  "message": "Request validation failed",
+  "fieldErrors": [
+    {
+      "field": "password",
+      "code": "WEAK_PASSWORD",
+      "message": "Password does not meet complexity requirements"
+    }
+  ]
+}

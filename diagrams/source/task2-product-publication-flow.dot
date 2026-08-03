@@ -1,0 +1,38 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", label="Процесс публикации товара", labelloc=t, fontsize=20, pad=0.3, nodesep=0.35, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#475569", fontname="DejaVu Sans", fontsize=10, margin="0.14,0.09"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  start [shape=circle, label="", width=0.28, fillcolor="#D1FAE5"];
+  auth [label="Продавец авторизован"];
+  create [label="Открыть форму\nсоздания товара"];
+  fill [label="Выбрать категорию и\nзаполнить данные"];
+  images [label="Загрузить и упорядочить\nизображения"];
+  action [shape=diamond, label="Действие?", fillcolor="#FEF3C7"];
+  draft [label="Сохранить черновик"];
+  submit [label="Отправить запрос публикации\nс Idempotency-Key"];
+  validate [label="Проверить права, поля, SKU\nи изображения"];
+  ok [shape=diamond, label="Данные\nкорректны?", fillcolor="#FEF3C7"];
+  errors [label="Показать ошибки,\nсохранить введённые данные", fillcolor="#FEE2E2"];
+  transaction [label="Создать товар и связи\nв транзакции"];
+  mod [shape=diamond, label="Нужна\nмодерация?", fillcolor="#FEF3C7"];
+  pending [label="Статус\nMODERATION_PENDING"];
+  published [label="Статус PUBLISHED"];
+  result [label="Показать productId, статус\nи дальнейшие действия", fillcolor="#DCFCE7"];
+  end [shape=doublecircle, label="", width=0.28, fillcolor="#D1FAE5"];
+
+  start -> auth -> create -> fill -> images -> action;
+  action -> draft [label="сохранить"];
+  draft -> end;
+  action -> submit [label="опубликовать"];
+  submit -> validate -> ok;
+  ok -> errors [label="нет"];
+  errors -> fill [label="исправить"];
+  ok -> transaction [label="да"];
+  transaction -> mod;
+  mod -> pending [label="да"];
+  mod -> published [label="нет"];
+  pending -> result;
+  published -> result;
+  result -> end;
+}

@@ -1,0 +1,79 @@
+digraph G {
+  graph [rankdir=LR, splines=ortho, nodesep=0.35, ranksep=0.55, bgcolor="white", fontname="DejaVu Sans", label="Выдача IT-оборудования — BPMN 2.0 preview", labelloc=t, fontsize=20, pad=0.25];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#4B5563", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.08"];
+  edge [color="#4B5563", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  subgraph cluster_company {
+    label="Компания X"; color="#64748B"; penwidth=1.5; style="rounded";
+
+    subgraph cluster_user {
+      label="Пользователь"; color="#CBD5E1"; style="rounded";
+      start [shape=circle, label="", width=0.25, fillcolor="#D1FAE5"];
+      need [label="Возникла потребность\nв оборудовании"];
+      send [label="Отправить запрос\nпо email/телефону"];
+      receive_no [label="Получить номер\nобращения"];
+      receive_eq [label="Получить\nоборудование"];
+      rate_q [shape=diamond, label="Оценить\nсервис?", width=0.8, height=0.6, fillcolor="#FEF3C7"];
+      rate [label="Выставить оценку"];
+      end [shape=doublecircle, label="", width=0.25, fillcolor="#D1FAE5"];
+    }
+
+    subgraph cluster_support {
+      label="1-я линия технической поддержки"; color="#CBD5E1"; style="rounded";
+      reg1 [label="Зарегистрировать обращение\nв Системе №1"];
+      tell [label="Сообщить номер\nобращения"];
+      req2 [label="Создать заявку снабжению\nв Системе №2"];
+      issue [label="Выдать оборудование\nпользователю"];
+      close_split [shape=diamond, label="+", width=0.55, height=0.45, fillcolor="#E0F2FE"];
+      close1 [label="Закрыть обращение\nв Системе №1"];
+      close2 [label="Закрыть заявку\nв Системе №2"];
+      close_join [shape=diamond, label="+", width=0.55, height=0.45, fillcolor="#E0F2FE"];
+    }
+
+    subgraph cluster_supply {
+      label="Отдел снабжения"; color="#CBD5E1"; style="rounded";
+      recv2 [label="Получить заявку\nв Системе №2"];
+      notify [label="Проверить уведомление:\nemail + личный кабинет"];
+      check3 [label="Проверить наличие\nв Системе №3"];
+      available [shape=diamond, label="Есть в\nналичии?", width=0.8, height=0.6, fillcolor="#FEF3C7"];
+      call_log1 [label="Вызвать логистику"];
+      purchase [label="Отправить поставщику\nзаявку на закупку"];
+      wait [shape=box, label="Получить поставку", fillcolor="#E0F2FE"];
+      receipt [label="Оформить приёмку\nв Системе №3"];
+      call_log2 [label="Вызвать логистику"];
+    }
+
+    subgraph cluster_logistics {
+      label="Логистика"; color="#CBD5E1"; style="rounded";
+      deliver1 [label="Доставить оборудование\nпервой линии"];
+      deliver2 [label="Доставить оборудование\nпервой линии"];
+    }
+  }
+
+  subgraph cluster_supplier {
+    label="Поставщик (внешний pool)"; color="#64748B"; penwidth=1.5; style="rounded";
+    supplier_start [shape=circle, label="", width=0.25, fillcolor="#DBEAFE"];
+    prepare [label="Принять заказ и\nподготовить оборудование"];
+    supplier_deliver [label="Доставить\nоборудование"];
+    supplier_end [shape=doublecircle, label="", width=0.25, fillcolor="#DBEAFE"];
+  }
+
+  start -> need -> send -> reg1 -> tell -> receive_no -> req2 -> recv2 -> notify -> check3 -> available;
+  available -> call_log1 [label="да"];
+  call_log1 -> deliver1 -> issue;
+  available -> purchase [label="нет"];
+  purchase -> supplier_start [style=dashed, label="email / message flow"];
+  supplier_start -> prepare -> supplier_deliver -> supplier_end;
+  supplier_deliver -> wait [style=dashed, label="поставка / message flow"];
+  wait -> receipt -> call_log2 -> deliver2 -> issue;
+  issue -> close_split;
+  close_split -> close1;
+  close_split -> close2;
+  close1 -> close_join;
+  close2 -> close_join;
+  close_join -> receive_eq;
+  receive_eq -> rate_q;
+  rate_q -> rate [label="да"];
+  rate -> end;
+  rate_q -> end [label="нет"];
+}

@@ -1,0 +1,36 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", fontname="DejaVu Sans", label="Use Cases: публикация товара", labelloc=t, fontsize=20, pad=0.35, nodesep=0.5, ranksep=1.0, splines=polyline];
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", arrowsize=0.7];
+
+  seller [shape=box, style="rounded,filled", fillcolor="#E0F2FE", label="Продавец"];
+  moderation [shape=box, style="rounded,filled", fillcolor="#F1F5F9", label="Сервис модерации\n(опционально)"];
+
+  subgraph cluster_system {
+    label="Личный кабинет продавца"; color="#64748B"; style="rounded"; margin=25;
+    uc1 [shape=ellipse, label="UC-01\nСоздать карточку"];
+    uc2 [shape=ellipse, label="UC-02\nУправлять изображениями"];
+    uc3 [shape=ellipse, label="UC-03\nОпубликовать товар", style="filled", fillcolor="#DCFCE7"];
+    uc4 [shape=ellipse, label="UC-04\nИсправить ошибки"];
+    uc5 [shape=ellipse, label="UC-05\nСохранить черновик"];
+    validate [shape=ellipse, label="Серверная\nвалидация"];
+    status [shape=ellipse, label="Получить статус\nпубликации"];
+
+    {rank=same; uc1; uc2;}
+    {rank=same; uc5; uc3; uc4;}
+    {rank=same; validate; status;}
+  }
+
+  seller -> uc1 [dir=none];
+  seller -> uc3 [dir=none];
+  seller -> uc5 [dir=none];
+  seller -> status [dir=none];
+
+  uc3 -> uc1 [style=dashed, label="«include»", constraint=false];
+  uc3 -> uc2 [style=dashed, label="«include»", constraint=false];
+  uc3 -> validate [style=dashed, label="«include»"];
+  uc4 -> uc3 [style=dashed, label="«extend»", constraint=false];
+  uc5 -> uc1 [style=dashed, label="«extend»", constraint=false];
+  validate -> moderation [style=dashed, label="если нужна модерация"];
+  moderation -> status [style=dashed];
+}

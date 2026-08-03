@@ -1,0 +1,542 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_ITEquipment" targetNamespace="https://example.com/bpmn/it-equipment">
+  <bpmn:message id="Message_PurchaseRequest" name="Заявка на закупку" />
+  <bpmn:message id="Message_EquipmentDelivery" name="Поставка оборудования" />
+  <bpmn:dataStore id="DataStore_System1" name="Система №1" />
+  <bpmn:dataStore id="DataStore_System2" name="Система №2" />
+  <bpmn:dataStore id="DataStore_System3" name="Система №3" />
+  <bpmn:collaboration id="Collaboration_ITEquipment">
+    <bpmn:participant id="Participant_Company" name="Компания X" processRef="Process_Company" />
+    <bpmn:participant id="Participant_Supplier" name="Поставщик" processRef="Process_Supplier" />
+    <bpmn:messageFlow id="MessageFlow_Purchase" name="Заявка по email" sourceRef="Task_SendPurchaseRequest" targetRef="StartEvent_Supplier" />
+    <bpmn:messageFlow id="MessageFlow_Delivery" name="Поставка" sourceRef="Task_SupplierDeliver" targetRef="CatchEvent_Delivery" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Company" name="Выдача IT-оборудования" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Company">
+      <bpmn:lane id="Lane_User" name="Пользователь">
+        <bpmn:flowNodeRef>StartEvent_Need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendUserRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveTicketNumber</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveEquipment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Rate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RateService</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Support" name="1-я линия технической поддержки">
+        <bpmn:flowNodeRef>Task_RegisterSystem1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendTicketNumber</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CreateSystem2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IssueEquipment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CloseSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CloseSystem1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CloseSystem2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_CloseJoin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Supply" name="Отдел снабжения">
+        <bpmn:flowNodeRef>Task_ReceiveSystem2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckNotification</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckAvailability</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Available</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestLogisticsAvailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendPurchaseRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CatchEvent_Delivery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegisterIncoming</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestLogisticsPurchased</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DeliveryMerge</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Logistics" name="Логистика">
+        <bpmn:flowNodeRef>Task_DeliverAvailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DeliverPurchased</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Need" name="Нужно оборудование">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SendUserRequest" name="Отправить запрос по email или телефону">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RegisterSystem1" name="Зарегистрировать обращение в Системе №1">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_SendTicketNumber" name="Сообщить номер обращения">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Task_ReceiveTicketNumber" name="Получить номер обращения">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CreateSystem2" name="Создать заявку снабжению в Системе №2">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ReceiveSystem2" name="Принять заявку в Системе №2">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CheckNotification" name="Проверить email и уведомление в кабинете">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CheckAvailability" name="Проверить наличие в Системе №3">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Available" name="Оборудование есть?" default="Flow_11">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RequestLogisticsAvailable" name="Вызвать логистику">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="Task_DeliverAvailable" name="Доставить оборудование первой линии">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:sendTask id="Task_SendPurchaseRequest" name="Отправить поставщику заявку на закупку">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="CatchEvent_Delivery" name="Получить поставку">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Delivery" messageRef="Message_EquipmentDelivery" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_RegisterIncoming" name="Оформить приёмку в Системе №3">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RequestLogisticsPurchased" name="Вызвать логистику">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="Task_DeliverPurchased" name="Доставить оборудование первой линии">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="Gateway_DeliveryMerge">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_IssueEquipment" name="Выдать оборудование пользователю">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_CloseSplit">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_CloseSystem1" name="Закрыть обращение в Системе №1">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CloseSystem2" name="Закрыть заявку в Системе №2">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_CloseJoin">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_ReceiveEquipment" name="Получить оборудование">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Rate" name="Оценить сервис?" default="Flow_28">
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RateService" name="Выставить оценку сервису">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Done" name="Процесс завершён">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DataStoreRef_System1" name="Система №1" dataStoreRef="DataStore_System1" />
+    <bpmn:dataStoreReference id="DataStoreRef_System2" name="Система №2" dataStoreRef="DataStore_System2" />
+    <bpmn:dataStoreReference id="DataStoreRef_System3" name="Система №3" dataStoreRef="DataStore_System3" />
+    <bpmn:association id="Association_RegS1" sourceRef="Task_RegisterSystem1" targetRef="DataStoreRef_System1" />
+    <bpmn:association id="Association_CloseS1" sourceRef="Task_CloseSystem1" targetRef="DataStoreRef_System1" />
+    <bpmn:association id="Association_CreateS2" sourceRef="Task_CreateSystem2" targetRef="DataStoreRef_System2" />
+    <bpmn:association id="Association_CloseS2" sourceRef="Task_CloseSystem2" targetRef="DataStoreRef_System2" />
+    <bpmn:association id="Association_CheckS3" sourceRef="Task_CheckAvailability" targetRef="DataStoreRef_System3" />
+    <bpmn:association id="Association_ReceiptS3" sourceRef="Task_RegisterIncoming" targetRef="DataStoreRef_System3" />
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_Need" targetRef="Task_SendUserRequest" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_SendUserRequest" targetRef="Task_RegisterSystem1" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_RegisterSystem1" targetRef="Task_SendTicketNumber" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_SendTicketNumber" targetRef="Task_ReceiveTicketNumber" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_ReceiveTicketNumber" targetRef="Task_CreateSystem2" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_CreateSystem2" targetRef="Task_ReceiveSystem2" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_ReceiveSystem2" targetRef="Task_CheckNotification" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_CheckNotification" targetRef="Task_CheckAvailability" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Task_CheckAvailability" targetRef="Gateway_Available" />
+    <bpmn:sequenceFlow id="Flow_10" name="Да" sourceRef="Gateway_Available" targetRef="Task_RequestLogisticsAvailable">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">available = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_11" name="Нет" sourceRef="Gateway_Available" targetRef="Task_SendPurchaseRequest" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_RequestLogisticsAvailable" targetRef="Task_DeliverAvailable" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_DeliverAvailable" targetRef="Gateway_DeliveryMerge" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_SendPurchaseRequest" targetRef="CatchEvent_Delivery" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="CatchEvent_Delivery" targetRef="Task_RegisterIncoming" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_RegisterIncoming" targetRef="Task_RequestLogisticsPurchased" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_RequestLogisticsPurchased" targetRef="Task_DeliverPurchased" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_DeliverPurchased" targetRef="Gateway_DeliveryMerge" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Gateway_DeliveryMerge" targetRef="Task_IssueEquipment" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Task_IssueEquipment" targetRef="Gateway_CloseSplit" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Gateway_CloseSplit" targetRef="Task_CloseSystem1" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Gateway_CloseSplit" targetRef="Task_CloseSystem2" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Task_CloseSystem1" targetRef="Gateway_CloseJoin" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Task_CloseSystem2" targetRef="Gateway_CloseJoin" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Gateway_CloseJoin" targetRef="Task_ReceiveEquipment" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Task_ReceiveEquipment" targetRef="Gateway_Rate" />
+    <bpmn:sequenceFlow id="Flow_27" name="Да" sourceRef="Gateway_Rate" targetRef="Task_RateService">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">userWantsToRate = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_28" name="Нет" sourceRef="Gateway_Rate" targetRef="EndEvent_Done" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Task_RateService" targetRef="EndEvent_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" name="Поставка оборудования" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Supplier" name="Получена заявка">
+      <bpmn:outgoing>SupplierFlow_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Purchase" messageRef="Message_PurchaseRequest" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PrepareEquipment" name="Подготовить оборудование">
+      <bpmn:incoming>SupplierFlow_01</bpmn:incoming>
+      <bpmn:outgoing>SupplierFlow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_SupplierDeliver" name="Доставить оборудование">
+      <bpmn:incoming>SupplierFlow_02</bpmn:incoming>
+      <bpmn:outgoing>SupplierFlow_03</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_Supplier" name="Поставка завершена">
+      <bpmn:incoming>SupplierFlow_03</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SupplierFlow_01" sourceRef="StartEvent_Supplier" targetRef="Task_PrepareEquipment" />
+    <bpmn:sequenceFlow id="SupplierFlow_02" sourceRef="Task_PrepareEquipment" targetRef="Task_SupplierDeliver" />
+    <bpmn:sequenceFlow id="SupplierFlow_03" sourceRef="Task_SupplierDeliver" targetRef="EndEvent_Supplier" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ITEquipment">
+    <bpmndi:BPMNPlane id="BPMNPlane_ITEquipment" bpmnElement="Collaboration_ITEquipment">
+      <bpmndi:BPMNShape id="Participant_Company_di" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="100" y="80" width="4200" height="720" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_User_di" bpmnElement="Lane_User" isHorizontal="true">
+        <dc:Bounds x="130" y="80" width="4170" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Support_di" bpmnElement="Lane_Support" isHorizontal="true">
+        <dc:Bounds x="130" y="260" width="4170" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Supply_di" bpmnElement="Lane_Supply" isHorizontal="true">
+        <dc:Bounds x="130" y="440" width="4170" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Logistics_di" bpmnElement="Lane_Logistics" isHorizontal="true">
+        <dc:Bounds x="130" y="620" width="4170" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Supplier_di" bpmnElement="Participant_Supplier" isHorizontal="true">
+        <dc:Bounds x="100" y="850" width="4200" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Need_di" bpmnElement="StartEvent_Need">
+        <dc:Bounds x="180" y="145" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendUserRequest_di" bpmnElement="Task_SendUserRequest">
+        <dc:Bounds x="250" y="115" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegisterSystem1_di" bpmnElement="Task_RegisterSystem1">
+        <dc:Bounds x="450" y="295" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendTicketNumber_di" bpmnElement="Task_SendTicketNumber">
+        <dc:Bounds x="660" y="295" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveTicketNumber_di" bpmnElement="Task_ReceiveTicketNumber">
+        <dc:Bounds x="850" y="115" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateSystem2_di" bpmnElement="Task_CreateSystem2">
+        <dc:Bounds x="1040" y="295" width="180" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveSystem2_di" bpmnElement="Task_ReceiveSystem2">
+        <dc:Bounds x="1260" y="475" width="160" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckNotification_di" bpmnElement="Task_CheckNotification">
+        <dc:Bounds x="1460" y="475" width="180" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckAvailability_di" bpmnElement="Task_CheckAvailability">
+        <dc:Bounds x="1680" y="475" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Available_di" bpmnElement="Gateway_Available" isMarkerVisible="true">
+        <dc:Bounds x="1900" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestLogisticsAvailable_di" bpmnElement="Task_RequestLogisticsAvailable">
+        <dc:Bounds x="2020" y="455" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DeliverAvailable_di" bpmnElement="Task_DeliverAvailable">
+        <dc:Bounds x="2210" y="655" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendPurchaseRequest_di" bpmnElement="Task_SendPurchaseRequest">
+        <dc:Bounds x="2020" y="535" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchEvent_Delivery_di" bpmnElement="CatchEvent_Delivery">
+        <dc:Bounds x="2240" y="535" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegisterIncoming_di" bpmnElement="Task_RegisterIncoming">
+        <dc:Bounds x="2320" y="475" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestLogisticsPurchased_di" bpmnElement="Task_RequestLogisticsPurchased">
+        <dc:Bounds x="2530" y="475" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DeliverPurchased_di" bpmnElement="Task_DeliverPurchased">
+        <dc:Bounds x="2720" y="655" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DeliveryMerge_di" bpmnElement="Gateway_DeliveryMerge" isMarkerVisible="true">
+        <dc:Bounds x="2930" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IssueEquipment_di" bpmnElement="Task_IssueEquipment">
+        <dc:Bounds x="3020" y="295" width="170" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CloseSplit_di" bpmnElement="Gateway_CloseSplit" isMarkerVisible="true">
+        <dc:Bounds x="3220" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CloseSystem1_di" bpmnElement="Task_CloseSystem1">
+        <dc:Bounds x="3310" y="275" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CloseSystem2_di" bpmnElement="Task_CloseSystem2">
+        <dc:Bounds x="3310" y="355" width="160" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CloseJoin_di" bpmnElement="Gateway_CloseJoin" isMarkerVisible="true">
+        <dc:Bounds x="3510" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveEquipment_di" bpmnElement="Task_ReceiveEquipment">
+        <dc:Bounds x="3600" y="115" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Rate_di" bpmnElement="Gateway_Rate" isMarkerVisible="true">
+        <dc:Bounds x="3790" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RateService_di" bpmnElement="Task_RateService">
+        <dc:Bounds x="3880" y="105" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Done_di" bpmnElement="EndEvent_Done">
+        <dc:Bounds x="4080" y="145" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Supplier_di" bpmnElement="StartEvent_Supplier">
+        <dc:Bounds x="2050" y="910" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareEquipment_di" bpmnElement="Task_PrepareEquipment">
+        <dc:Bounds x="2140" y="885" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SupplierDeliver_di" bpmnElement="Task_SupplierDeliver">
+        <dc:Bounds x="2360" y="885" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Supplier_di" bpmnElement="EndEvent_Supplier">
+        <dc:Bounds x="2580" y="910" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_System1_di" bpmnElement="DataStoreRef_System1">
+        <dc:Bounds x="650" y="405" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_System2_di" bpmnElement="DataStoreRef_System2">
+        <dc:Bounds x="1150" y="405" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_System3_di" bpmnElement="DataStoreRef_System3">
+        <dc:Bounds x="1770" y="565" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="198.0" y="163.0" />
+        <di:waypoint x="325.0" y="160.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="325.0" y="160.0" />
+        <di:waypoint x="430.0" y="160.0" />
+        <di:waypoint x="430.0" y="340.0" />
+        <di:waypoint x="535.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="535.0" y="340.0" />
+        <di:waypoint x="735.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="735.0" y="340.0" />
+        <di:waypoint x="830.0" y="340.0" />
+        <di:waypoint x="830.0" y="160.0" />
+        <di:waypoint x="925.0" y="160.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="925.0" y="160.0" />
+        <di:waypoint x="1027.5" y="160.0" />
+        <di:waypoint x="1027.5" y="340.0" />
+        <di:waypoint x="1130.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="1130.0" y="340.0" />
+        <di:waypoint x="1235.0" y="340.0" />
+        <di:waypoint x="1235.0" y="520.0" />
+        <di:waypoint x="1340.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1340.0" y="520.0" />
+        <di:waypoint x="1550.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1550.0" y="520.0" />
+        <di:waypoint x="1765.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1765.0" y="520.0" />
+        <di:waypoint x="1925.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1925.0" y="520.0" />
+        <di:waypoint x="2095.0" y="495.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1925.0" y="520.0" />
+        <di:waypoint x="2105.0" y="575.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="2095.0" y="495.0" />
+        <di:waypoint x="2195.0" y="495.0" />
+        <di:waypoint x="2195.0" y="700.0" />
+        <di:waypoint x="2295.0" y="700.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="2295.0" y="700.0" />
+        <di:waypoint x="2625.0" y="700.0" />
+        <di:waypoint x="2625.0" y="520.0" />
+        <di:waypoint x="2955.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2105.0" y="575.0" />
+        <di:waypoint x="2258.0" y="553.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="2258.0" y="553.0" />
+        <di:waypoint x="2405.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="2405.0" y="520.0" />
+        <di:waypoint x="2605.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="2605.0" y="520.0" />
+        <di:waypoint x="2705.0" y="520.0" />
+        <di:waypoint x="2705.0" y="700.0" />
+        <di:waypoint x="2805.0" y="700.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="2805.0" y="700.0" />
+        <di:waypoint x="2880.0" y="700.0" />
+        <di:waypoint x="2880.0" y="520.0" />
+        <di:waypoint x="2955.0" y="520.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="2955.0" y="520.0" />
+        <di:waypoint x="3030.0" y="520.0" />
+        <di:waypoint x="3030.0" y="340.0" />
+        <di:waypoint x="3105.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="3105.0" y="340.0" />
+        <di:waypoint x="3245.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="3245.0" y="340.0" />
+        <di:waypoint x="3390.0" y="310.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="3245.0" y="340.0" />
+        <di:waypoint x="3390.0" y="390.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="3390.0" y="310.0" />
+        <di:waypoint x="3535.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="3390.0" y="390.0" />
+        <di:waypoint x="3535.0" y="340.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="3535.0" y="340.0" />
+        <di:waypoint x="3605.0" y="340.0" />
+        <di:waypoint x="3605.0" y="160.0" />
+        <di:waypoint x="3675.0" y="160.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="3675.0" y="160.0" />
+        <di:waypoint x="3815.0" y="160.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="3815.0" y="160.0" />
+        <di:waypoint x="3955.0" y="145.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="3815.0" y="160.0" />
+        <di:waypoint x="4098.0" y="163.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="3955.0" y="145.0" />
+        <di:waypoint x="4098.0" y="163.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SupplierFlow_01_di" bpmnElement="SupplierFlow_01">
+        <di:waypoint x="2068.0" y="928.0" />
+        <di:waypoint x="2225.0" y="925.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SupplierFlow_02_di" bpmnElement="SupplierFlow_02">
+        <di:waypoint x="2225.0" y="925.0" />
+        <di:waypoint x="2440.0" y="925.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SupplierFlow_03_di" bpmnElement="SupplierFlow_03">
+        <di:waypoint x="2440.0" y="925.0" />
+        <di:waypoint x="2598.0" y="928.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_RegS1_di" bpmnElement="Association_RegS1">
+        <di:waypoint x="535.0" y="340.0" />
+        <di:waypoint x="605.0" y="340.0" />
+        <di:waypoint x="605.0" y="430.0" />
+        <di:waypoint x="675.0" y="430.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_CloseS1_di" bpmnElement="Association_CloseS1">
+        <di:waypoint x="3390.0" y="310.0" />
+        <di:waypoint x="2032.5" y="310.0" />
+        <di:waypoint x="2032.5" y="430.0" />
+        <di:waypoint x="675.0" y="430.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_CreateS2_di" bpmnElement="Association_CreateS2">
+        <di:waypoint x="1130.0" y="340.0" />
+        <di:waypoint x="1152.5" y="340.0" />
+        <di:waypoint x="1152.5" y="430.0" />
+        <di:waypoint x="1175.0" y="430.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_CloseS2_di" bpmnElement="Association_CloseS2">
+        <di:waypoint x="3390.0" y="390.0" />
+        <di:waypoint x="1175.0" y="430.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_CheckS3_di" bpmnElement="Association_CheckS3">
+        <di:waypoint x="1765.0" y="520.0" />
+        <di:waypoint x="1795.0" y="590.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_ReceiptS3_di" bpmnElement="Association_ReceiptS3">
+        <di:waypoint x="2405.0" y="520.0" />
+        <di:waypoint x="1795.0" y="590.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Purchase_di" bpmnElement="MessageFlow_Purchase">
+        <di:waypoint x="2105.0" y="575.0" />
+        <di:waypoint x="2086.5" y="575.0" />
+        <di:waypoint x="2086.5" y="928.0" />
+        <di:waypoint x="2068.0" y="928.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Delivery_di" bpmnElement="MessageFlow_Delivery">
+        <di:waypoint x="2440.0" y="925.0" />
+        <di:waypoint x="2349.0" y="925.0" />
+        <di:waypoint x="2349.0" y="553.0" />
+        <di:waypoint x="2258.0" y="553.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

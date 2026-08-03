@@ -1,0 +1,283 @@
+openapi: 3.0.3
+info:
+  title: User Registration API
+  version: 1.0.0
+  description: |
+    REST API регистрации пользователя на основании предоставленного интерфейса.
+    Email не используется, потому что поле отсутствует на экране регистрации.
+servers:
+  - url: https://api.example.com
+    description: Example production server
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      operationId: registerUser
+      description: Creates a user after validation and server-side reCAPTCHA verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUserRequest'
+            examples:
+              validRequest:
+                summary: Valid registration request
+                value:
+                  firstName: Ivan
+                  lastName: Ivanov
+                  username: ivan.ivanov
+                  password: StrongPass1!
+                  recaptchaToken: 03AFcWeA-example-token
+      responses:
+        '201':
+          description: User successfully created
+          headers:
+            Location:
+              description: URI of the created user
+              schema:
+                type: string
+                example: /api/v1/users/2f81bcbc-cfca-4705-9e7c-5a5bd30cd190
+            X-Request-Id:
+              description: Request correlation identifier
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterUserResponse'
+              examples:
+                created:
+                  value:
+                    id: 2f81bcbc-cfca-4705-9e7c-5a5bd30cd190
+                    firstName: Ivan
+                    lastName: Ivanov
+                    username: ivan.ivanov
+                    status: ACTIVE
+                    createdAt: '2026-08-03T18:30:00Z'
+        '400':
+          description: Malformed JSON or request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                malformedJson:
+                  value:
+                    timestamp: '2026-08-03T18:30:00Z'
+                    traceId: 2be09f7092c44a73b8e6bf92f9a8b9d3
+                    code: MALFORMED_JSON
+                    message: Request body contains invalid JSON
+                    fieldErrors: []
+                weakPassword:
+                  value:
+                    timestamp: '2026-08-03T18:30:00Z'
+                    traceId: 2be09f7092c44a73b8e6bf92f9a8b9d3
+                    code: VALIDATION_ERROR
+                    message: Request validation failed
+                    fieldErrors:
+                      - field: password
+                        code: WEAK_PASSWORD
+                        message: Password does not meet complexity requirements
+        '409':
+          description: Username already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                usernameExists:
+                  value:
+                    timestamp: '2026-08-03T18:30:00Z'
+                    traceId: 2be09f7092c44a73b8e6bf92f9a8b9d3
+                    code: USERNAME_ALREADY_EXISTS
+                    message: A user with this username already exists
+                    fieldErrors:
+                      - field: username
+                        code: NOT_UNIQUE
+                        message: Username is already taken
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: reCAPTCHA verification failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                recaptchaFailed:
+                  value:
+                    timestamp: '2026-08-03T18:30:00Z'
+                    traceId: 2be09f7092c44a73b8e6bf92f9a8b9d3
+                    code: RECAPTCHA_FAILED
+                    message: reCAPTCHA verification failed
+                    fieldErrors:
+                      - field: recaptchaToken
+                        code: INVALID_OR_EXPIRED
+                        message: Complete reCAPTCHA and try again
+        '429':
+          description: Too many registration attempts
+          headers:
+            Retry-After:
+              description: Number of seconds before retry
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  value:
+                    timestamp: '2026-08-03T18:30:00Z'
+                    traceId: 2be09f7092c44a73b8e6bf92f9a8b9d3
+                    code: INTERNAL_ERROR
+                    message: An unexpected error occurred
+                    fieldErrors: []
+        '503':
+          description: reCAPTCHA provider or required dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    RegisterUserRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - firstName
+        - lastName
+        - username
+        - password
+        - recaptchaToken
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Unicode letters, spaces, hyphens and apostrophes; trimmed and normalized with NFKC.
+          example: Ivan
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Unicode letters, spaces, hyphens and apostrophes; trimmed and normalized with NFKC.
+          example: Ivanov
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[A-Za-z0-9._-]+$'
+          description: Globally unique username; uniqueness comparison is case-insensitive.
+          example: ivan.ivanov
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          maxLength: 72
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$'
+          description: At least one uppercase letter, one lowercase letter, one digit and one special character.
+          example: StrongPass1!
+        recaptchaToken:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: Token generated by the client after the user completes reCAPTCHA.
+    RegisterUserResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - firstName
+        - lastName
+        - username
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        status:
+          type: string
+          enum:
+            - ACTIVE
+        createdAt:
+          type: string
+          format: date-time
+    FieldError:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - code
+        - message
+      properties:
+        field:
+          type: string
+          example: password
+        code:
+          type: string
+          example: WEAK_PASSWORD
+        message:
+          type: string
+          example: Password does not meet complexity requirements
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - timestamp
+        - traceId
+        - code
+        - message
+        - fieldErrors
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        traceId:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          enum:
+            - MALFORMED_JSON
+            - VALIDATION_ERROR
+            - USERNAME_ALREADY_EXISTS
+            - UNSUPPORTED_MEDIA_TYPE
+            - RECAPTCHA_FAILED
+            - RATE_LIMIT_EXCEEDED
+            - INTERNAL_ERROR
+            - DEPENDENCY_UNAVAILABLE
+        message:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'

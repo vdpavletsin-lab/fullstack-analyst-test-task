@@ -1,0 +1,57 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", label="Алгоритм регистрации пользователя", labelloc=t, fontsize=20, pad=0.3, nodesep=0.28, ranksep=0.38];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#475569", fontname="DejaVu Sans", fontsize=10, margin="0.14,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#475569", arrowsize=0.65];
+
+  start [shape=circle, label="", width=0.28, fillcolor="#D1FAE5"];
+  receive [label="Принять POST\n/api/v1/auth/register"];
+  content [shape=diamond, label="Content-Type\napplication/json?", fillcolor="#FEF3C7"];
+  e415 [label="415\nUNSUPPORTED_MEDIA_TYPE", fillcolor="#FEE2E2"];
+  rate [shape=diamond, label="Rate limit\nне превышен?", fillcolor="#FEF3C7"];
+  e429 [label="429\nRATE_LIMIT_EXCEEDED", fillcolor="#FEE2E2"];
+  parse [label="Распарсить JSON"];
+  jsonok [shape=diamond, label="JSON\nкорректен?", fillcolor="#FEF3C7"];
+  e400json [label="400\nMALFORMED_JSON", fillcolor="#FEE2E2"];
+  normalize [label="Trim + Unicode NFKC;\nusernameNormalized = lower(username)"];
+  valid [shape=diamond, label="Поля и пароль\nвалидны?", fillcolor="#FEF3C7"];
+  e400 [label="400\nVALIDATION_ERROR", fillcolor="#FEE2E2"];
+  captcha [label="Проверить reCAPTCHA\nна сервере"];
+  captchaok [shape=diamond, label="reCAPTCHA\nуспешна?", fillcolor="#FEF3C7"];
+  e422 [label="422\nRECAPTCHA_FAILED", fillcolor="#FEE2E2"];
+  check [label="Предварительно проверить\nusername в БД"];
+  exists [shape=diamond, label="Username\nзанят?", fillcolor="#FEF3C7"];
+  e409 [label="409\nUSERNAME_ALREADY_EXISTS", fillcolor="#FEE2E2"];
+  hash [label="Вычислить Argon2id hash\nс уникальной солью"];
+  insert [label="Начать транзакцию и\nсоздать пользователя"];
+  db [shape=diamond, label="Запись\nуспешна?", fillcolor="#FEF3C7"];
+  conflict [shape=diamond, label="Нарушен unique\nconstraint?", fillcolor="#FEF3C7"];
+  e500 [label="500\nINTERNAL_ERROR", fillcolor="#FEE2E2"];
+  audit [label="Записать безопасное\nсобытие аудита"];
+  success [label="201 Created + Location\n+ публичные данные", fillcolor="#DCFCE7"];
+  end [shape=doublecircle, label="", width=0.28, fillcolor="#D1FAE5"];
+
+  start -> receive -> content;
+  content -> e415 [label="нет"];
+  content -> rate [label="да"];
+  rate -> e429 [label="нет"];
+  rate -> parse [label="да"];
+  parse -> jsonok;
+  jsonok -> e400json [label="нет"];
+  jsonok -> normalize [label="да"];
+  normalize -> valid;
+  valid -> e400 [label="нет"];
+  valid -> captcha [label="да"];
+  captcha -> captchaok;
+  captchaok -> e422 [label="нет"];
+  captchaok -> check [label="да"];
+  check -> exists;
+  exists -> e409 [label="да"];
+  exists -> hash [label="нет"];
+  hash -> insert -> db;
+  db -> audit [label="да"];
+  db -> conflict [label="нет"];
+  conflict -> e409 [label="да"];
+  conflict -> e500 [label="нет"];
+  audit -> success -> end;
+  e415 -> end; e429 -> end; e400json -> end; e400 -> end; e422 -> end; e409 -> end; e500 -> end;
+}
